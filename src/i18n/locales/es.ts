@@ -7,18 +7,18 @@ export const es: Translation = {
   fieldDescriptionPlaceholder: "Describe el propósito de este campo",
   fieldDelete: "Eliminar campo",
   fieldDescription: "Descripción",
-  fieldDescriptionTooltip: "Añade contexto sobre lo que representa este campo",
   fieldNameLabel: "Nombre del campo",
   fieldNamePlaceholder: "ej. firstName, age, isActive",
-  fieldNameTooltip: "Usa camelCase para mejor legibilidad (ej., firstName)",
+  fieldNameUseRegex: "Usar expresión regular",
+  fieldNameUseExactName: "Usar nombre exacto",
+  fieldNameRegexLabel: "Expresión regular para nombres de propiedades",
+  fieldNameRegexPlaceholder: "ej. ^S_",
+  fieldNameRegexHelp:
+    "Permite cualquier propiedad cuyo nombre coincida con esta expresión regular. Las propiedades coincidentes deben cumplir este esquema de campo. Usa ^ y $ para coincidir con el nombre completo.",
+  fieldNameRegexError: "Introduce una expresión regular válida.",
   fieldRequiredLabel: "Campo obligatorio",
   fieldType: "Tipo de campo",
   fieldTypeExample: "Ejemplo:",
-  fieldTypeTooltipString: "string: Texto",
-  fieldTypeTooltipNumber: "number: Numérico",
-  fieldTypeTooltipBoolean: "boolean: Verdadero/falso",
-  fieldTypeTooltipObject: "object: JSON anidado",
-  fieldTypeTooltipArray: "array: Listas de valores",
   fieldAddNewButton: "Agregar campo",
   fieldAddNewBadge: "Constructor de esquemas",
   fieldAddNewCancel: "Cancelar",
@@ -41,6 +41,8 @@ export const es: Translation = {
   propertyDescriptionPlaceholder: "Agregar descripción...",
   propertyDescriptionButton: "Agregar descripción...",
   propertyRequired: "Requerido",
+  propertyNameRegexDescription:
+    "Permite y valida propiedades cuyo nombre coincide con esta expresión regular.",
   propertyOptional: "Opcional",
   propertyDelete: "Eliminar campo",
 
@@ -97,8 +99,6 @@ export const es: Translation = {
 
   additionalPropertiesAllow: "Permitir propiedades adicionales",
   additionalPropertiesForbid: "Prohibir propiedades adicionales",
-  additionalPropertiesTooltip:
-    "Controla si se permiten propiedades no definidas en 'properties' o 'patternProperties'",
 
   stringNoConstraint: "Sin restricción",
   stringMinimumLengthLabel: "Longitud mínima",

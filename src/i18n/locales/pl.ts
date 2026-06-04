@@ -7,18 +7,18 @@ export const pl: Translation = {
   fieldDescriptionPlaceholder: "Opisz przeznaczenie tego pola",
   fieldDelete: "Usuń pole",
   fieldDescription: "Opis",
-  fieldDescriptionTooltip: "Dodaj kontekst o tym, co reprezentuje to pole",
   fieldNameLabel: "Nazwa pola",
   fieldNamePlaceholder: "np. firstName, age, isActive",
-  fieldNameTooltip: "Używaj camelCase dla lepszej czytelności (np. firstName)",
+  fieldNameUseRegex: "Użyj wyrażenia regularnego",
+  fieldNameUseExactName: "Użyj dokładnej nazwy",
+  fieldNameRegexLabel: "Wyrażenie regularne dla nazw właściwości",
+  fieldNameRegexPlaceholder: "np. ^S_",
+  fieldNameRegexHelp:
+    "Dopuszcza każdą właściwość, której nazwa pasuje do tego wyrażenia regularnego. Pasujące właściwości muszą spełniać ten schemat pola. Użyj ^ i $, aby dopasować całą nazwę.",
+  fieldNameRegexError: "Wpisz poprawne wyrażenie regularne.",
   fieldRequiredLabel: "Pole wymagane",
   fieldType: "Typ pola",
   fieldTypeExample: "Przykład:",
-  fieldTypeTooltipString: "string: Tekst",
-  fieldTypeTooltipNumber: "number: Liczba",
-  fieldTypeTooltipBoolean: "boolean: Prawda/fałsz",
-  fieldTypeTooltipObject: "object: Zagnieżdżony JSON",
-  fieldTypeTooltipArray: "array: Listy wartości",
   fieldAddNewButton: "Dodaj pole",
   fieldAddNewBadge: "Kreator schematów",
   fieldAddNewCancel: "Anuluj",
@@ -40,6 +40,8 @@ export const pl: Translation = {
   propertyDescriptionPlaceholder: "Dodaj opis...",
   propertyDescriptionButton: "Dodaj opis...",
   propertyRequired: "Wymagane",
+  propertyNameRegexDescription:
+    "Dopuszcza i waliduje właściwości, których nazwa pasuje do tego wyrażenia regularnego.",
   propertyOptional: "Opcjonalne",
   propertyDelete: "Usuń pole",
 
@@ -97,8 +99,6 @@ export const pl: Translation = {
 
   additionalPropertiesAllow: "Zezwalaj na dodatkowe właściwości",
   additionalPropertiesForbid: "Zabroń dodatkowych właściwości",
-  additionalPropertiesTooltip:
-    "Kontroluje czy właściwości niezdefiniowane w 'properties' lub 'patternProperties' są dozwolone",
 
   stringNoConstraint: "Bez ograniczeń",
   stringMinimumLengthLabel: "Minimalna długość",

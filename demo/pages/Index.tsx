@@ -12,23 +12,67 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 import { exampleSchema } from "../../demo/utils/schemaExample.ts";
-import { JsonValidator } from "../../src/components/features/JsonValidator.tsx";
-import { SchemaInferencer } from "../../src/components/features/SchemaInferencer.tsx";
-import JsonSchemaEditor from "../../src/components/SchemaEditor/JsonSchemaEditor.tsx";
 import { Button } from "../../src/components/ui/button.tsx";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../src/components/ui/select.tsx";
 import { en } from "../../src/i18n/locales/en.ts";
-import { TranslationContext } from "../../src/i18n/translation-context.ts";
-import type { JSONSchema } from "../../src/types/jsonSchema.ts";
+import {
+  InferSchemaDialog,
+  type JsonSchema,
+  SchemaBuilder,
+  SchemaBuilderProvider,
+  ValidateJsonDialog,
+} from "../../src/index.ts";
+
+const tokenClasses = {
+  accent: "text-primary",
+  keyword: "text-sky-600",
+  string: "text-emerald-600",
+  function: "text-violet-600",
+  property: "text-amber-700",
+  type: "text-cyan-700",
+  muted: "text-muted-foreground",
+};
+
+const CodeWindow = ({
+  label,
+  meta,
+  prompt,
+  children,
+}: {
+  label: string;
+  meta: string;
+  prompt?: string;
+  children: React.ReactNode;
+}) => (
+  <div className="overflow-hidden rounded-lg border border-border/60 bg-background/80 shadow-xs transition-shadow hover:shadow-md">
+    <div className="flex items-center justify-between gap-3 border-b border-border/50 bg-muted/40 px-4 py-2.5">
+      <div className="flex items-center gap-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
+        <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+      </div>
+      <span className="text-xs font-medium text-muted-foreground">{meta}</span>
+    </div>
+    <div className="px-4 py-3">
+      <div className="mb-2 text-xs font-semibold text-foreground">{label}</div>
+      <div className="flex items-start gap-2 overflow-x-auto text-[0.78rem] leading-6 text-foreground">
+        {prompt && (
+          <span
+            className={`${tokenClasses.muted} shrink-0 select-none`}
+            aria-hidden="true"
+          >
+            {prompt}
+          </span>
+        )}
+        <pre className="min-w-max">
+          <code>{children}</code>
+        </pre>
+      </div>
+    </div>
+  </div>
+);
 
 const Index = () => {
-  const [schema, setSchema] = useState<JSONSchema>(exampleSchema);
+  const [schema, setSchema] = useState<JsonSchema>(exampleSchema);
   const [readOnly, setReadOnly] = useState<boolean>(false);
   const [inferDialogOpen, setInferDialogOpen] = useState(false);
   const [validateDialogOpen, setValidateDialogOpen] = useState(false);
@@ -62,7 +106,7 @@ const Index = () => {
   };
 
   return (
-    <TranslationContext value={translation}>
+    <SchemaBuilderProvider locale={translation}>
       <div className="min-h-screen bg-linear-to-b from-background to-background/95 relative overflow-hidden jsonjoy">
         {/* Background accent */}
         <div
@@ -145,21 +189,23 @@ const Index = () => {
                   )}
                 </Button>
                 <div>
-                  <Select value={language} onValueChange={handleLanguageChange}>
-                    <SelectTrigger className="h-10 font-medium">
-                      <SelectValue placeholder="Language" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="en">English</SelectItem>
-                      <SelectItem value="de">German</SelectItem>
-                      <SelectItem value="fr">French</SelectItem>
-                      <SelectItem value="ru">Russian</SelectItem>
-                      <SelectItem value="uk">Ukrainian</SelectItem>
-                      <SelectItem value="es">Spanish</SelectItem>
-                      <SelectItem value="zh">Chinese</SelectItem>
-                      <SelectItem value="pl">Polish</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <select
+                    value={language}
+                    onChange={(event) =>
+                      handleLanguageChange(event.target.value)
+                    }
+                    className="h-10 rounded-md border border-input bg-background px-3 text-sm font-medium ring-offset-background focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                    aria-label="Language"
+                  >
+                    <option value="en">English</option>
+                    <option value="de">German</option>
+                    <option value="fr">French</option>
+                    <option value="ru">Russian</option>
+                    <option value="uk">Ukrainian</option>
+                    <option value="es">Spanish</option>
+                    <option value="zh">Chinese</option>
+                    <option value="pl">Polish</option>
+                  </select>
                 </div>
               </div>
             </div>
@@ -170,23 +216,23 @@ const Index = () => {
 
           {/* Schema Editor - full width on large screens */}
           <div className="max-w-4xl mx-auto lg:max-w-none">
-            <JsonSchemaEditor
-              schema={schema}
+            <SchemaBuilder
+              value={schema}
               readOnly={readOnly}
-              setSchema={setSchema}
+              onChange={setSchema}
               className="shadow-lg animate-in border-border/50 backdrop-blur-xs"
             />
           </div>
 
           {/* Schema inferencer component */}
-          <SchemaInferencer
+          <InferSchemaDialog
             open={inferDialogOpen}
             onOpenChange={setInferDialogOpen}
-            onSchemaInferred={setSchema}
+            onInfer={setSchema}
           />
 
           {/* JSON validator component */}
-          <JsonValidator
+          <ValidateJsonDialog
             open={validateDialogOpen}
             onOpenChange={setValidateDialogOpen}
             schema={schema}
@@ -290,6 +336,139 @@ const Index = () => {
                 without technical knowledge.
               </p>
             </div>
+
+            {/* React Library Copy */}
+            <section className="mt-12 animate-in text-left">
+              <div className="glass-panel relative overflow-hidden p-6 md:p-8 shadow-lg shadow-primary/5">
+                <div
+                  className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/30 to-transparent"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute -right-24 -top-24 h-56 w-56 rounded-full bg-primary/10 blur-3xl"
+                  aria-hidden="true"
+                />
+                <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)] gap-8 lg:gap-10 items-start">
+                  <div className="relative max-w-2xl">
+                    <div className="bg-primary/10 text-primary inline-flex items-center px-3 py-1 rounded-full text-sm font-medium mb-5">
+                      <Package size={16} className="mr-1.5" />
+                      react typescript library
+                    </div>
+                    <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-5">
+                      JSON Schema Editor Component for React
+                    </h2>
+                    <div className="space-y-4 text-[0.95rem] leading-7 text-muted-foreground">
+                      <p>
+                        JSONJoy Builder is a React library for products where
+                        users need to create or maintain JSON Schema without
+                        editing raw schema files. Drop it into an API console,
+                        admin dashboard, form builder, or internal tool.
+                      </p>
+                      <p>
+                        The editor handles objects, arrays, enums, required
+                        fields, validation rules, <code>patternProperties</code>
+                        , and composed schemas with <code>anyOf</code>,{" "}
+                        <code>oneOf</code>, and <code>allOf</code>. Your app
+                        still gets standard JSON Schema for Ajv, OpenAPI, form
+                        generators, and backend validation.
+                      </p>
+                      <p>
+                        Install it from{" "}
+                        <a
+                          href="https://www.npmjs.com/package/jsonjoy-builder"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+                        >
+                          npm
+                        </a>
+                        , browse the source on{" "}
+                        <a
+                          href="https://github.com/lovasoa/jsonjoy-builder"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+                        >
+                          GitHub
+                        </a>
+                        , and use it as a controlled React JSON Schema editor:
+                        pass in a schema, handle changes, and save through your
+                        normal React flow.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="relative space-y-5">
+                    <CodeWindow label="Install" meta="terminal" prompt="$">
+                      <span className={tokenClasses.accent}>npm</span>{" "}
+                      <span className={tokenClasses.keyword}>install</span>{" "}
+                      <span className={tokenClasses.string}>
+                        jsonjoy-builder
+                      </span>
+                    </CodeWindow>
+
+                    <CodeWindow label="Use in React" meta="App.tsx">
+                      <span className={tokenClasses.keyword}>import</span>{" "}
+                      <span className={tokenClasses.string}>
+                        "jsonjoy-builder/styles.css"
+                      </span>
+                      ;{"\n"}
+                      <span className={tokenClasses.keyword}>import</span>{" "}
+                      {"{ "}
+                      <span className={tokenClasses.type}>SchemaBuilder</span>
+                      {" } "}
+                      <span className={tokenClasses.keyword}>from</span>{" "}
+                      <span className={tokenClasses.string}>
+                        "jsonjoy-builder"
+                      </span>
+                      ;{"\n"}
+                      <span className={tokenClasses.keyword}>import</span>{" "}
+                      {"{ "}
+                      <span className={tokenClasses.function}>useState</span>
+                      {" } "}
+                      <span className={tokenClasses.keyword}>from</span>{" "}
+                      <span className={tokenClasses.string}>"react"</span>
+                      {";"}
+                      {"\n\n"}
+                      <span className={tokenClasses.keyword}>export</span>{" "}
+                      <span className={tokenClasses.keyword}>function</span>{" "}
+                      <span className={tokenClasses.function}>App</span>() {"{"}
+                      {"\n  "}
+                      <span className={tokenClasses.keyword}>const</span> [
+                      <span className={tokenClasses.property}>schema</span>,{" "}
+                      <span className={tokenClasses.function}>setSchema</span>]
+                      = <span className={tokenClasses.function}>useState</span>(
+                      {"{"}
+                      {"\n    "}
+                      <span className={tokenClasses.property}>type</span>:{" "}
+                      <span className={tokenClasses.string}>"object"</span>,
+                      {"\n    "}
+                      <span className={tokenClasses.property}>properties</span>:{" "}
+                      {"{}"},{"\n  "}
+                      {"}"});{"\n\n  "}
+                      <span className={tokenClasses.keyword}>return</span> (
+                      {"\n    "}
+                      <span className={tokenClasses.type}>
+                        &lt;SchemaBuilder
+                      </span>
+                      {"\n      "}
+                      <span className={tokenClasses.property}>value</span>={"{"}
+                      <span className={tokenClasses.property}>schema</span>
+                      {"}"}
+                      {"\n      "}
+                      <span className={tokenClasses.property}>onChange</span>=
+                      {"{"}
+                      <span className={tokenClasses.function}>setSchema</span>
+                      {"}"}
+                      {"\n    "}
+                      <span className={tokenClasses.type}>/&gt;</span>
+                      {"\n  "});{"\n"}
+                      {"}"}
+                    </CodeWindow>
+                  </div>
+                </div>
+              </div>
+            </section>
 
             {/* Tools Section */}
             <div className="mt-12 animate-in">
@@ -473,7 +652,7 @@ const Index = () => {
           </div>
         </div>
       </div>
-    </TranslationContext>
+    </SchemaBuilderProvider>
   );
 };
 

@@ -7,19 +7,18 @@ export const ru: Translation = {
   fieldDescriptionPlaceholder: "Опишите назначение этого поля",
   fieldDelete: "Удалить поле",
   fieldDescription: "Описание",
-  fieldDescriptionTooltip: "Добавьте контекст о том, что представляет это поле",
   fieldNameLabel: "Имя поля",
   fieldNamePlaceholder: "например, firstName, age, isActive",
-  fieldNameTooltip:
-    "Используйте camelCase для лучшей читаемости (например, firstName)",
+  fieldNameUseRegex: "Использовать регулярное выражение",
+  fieldNameUseExactName: "Использовать точное имя",
+  fieldNameRegexLabel: "Регулярное выражение для имен свойств",
+  fieldNameRegexPlaceholder: "например, ^S_",
+  fieldNameRegexHelp:
+    "Разрешает любое свойство, имя которого совпадает с этим регулярным выражением. Совпавшие свойства должны соответствовать этой схеме поля. Используйте ^ и $, чтобы проверять имя целиком.",
+  fieldNameRegexError: "Введите допустимое регулярное выражение.",
   fieldRequiredLabel: "Обязательное поле",
   fieldType: "Тип поля",
   fieldTypeExample: "Пример:",
-  fieldTypeTooltipString: "string: Текст",
-  fieldTypeTooltipNumber: "number: Числовое значение",
-  fieldTypeTooltipBoolean: "boolean: Истина/ложь",
-  fieldTypeTooltipObject: "object: Вложенный JSON",
-  fieldTypeTooltipArray: "array: Списки значений",
   fieldAddNewButton: "Добавить поле",
   fieldAddNewBadge: "Конструктор схем",
   fieldAddNewCancel: "Отмена",
@@ -42,6 +41,8 @@ export const ru: Translation = {
   propertyDescriptionPlaceholder: "Добавить описание...",
   propertyDescriptionButton: "Добавить описание...",
   propertyRequired: "Обязательное",
+  propertyNameRegexDescription:
+    "Разрешает и проверяет свойства, имена которых совпадают с этим регулярным выражением.",
   propertyOptional: "Необязательное",
   propertyDelete: "Удалить поле",
 
@@ -98,8 +99,6 @@ export const ru: Translation = {
 
   additionalPropertiesAllow: "Разрешить дополнительные свойства",
   additionalPropertiesForbid: "Запретить дополнительные свойства",
-  additionalPropertiesTooltip:
-    "Определяет, разрешены ли свойства, не указанные в 'properties' или 'patternProperties'",
 
   stringNoConstraint: "Без ограничений",
   stringMinimumLengthLabel: "Минимальная длина",

@@ -7,19 +7,18 @@ export const de: Translation = {
   fieldDescriptionPlaceholder: "Zweck dieses Felds beschreiben",
   fieldDelete: "Feld löschen",
   fieldDescription: "Beschreibung",
-  fieldDescriptionTooltip: "Kontext zur Bedeutung dieses Felds hinzufügen",
   fieldNameLabel: "Feldname",
   fieldNamePlaceholder: "z.B. firstName, age, isActive",
-  fieldNameTooltip:
-    "CamelCase für bessere Lesbarkeit verwenden (z.B. firstName)",
+  fieldNameUseRegex: "Regulären Ausdruck verwenden",
+  fieldNameUseExactName: "Exakten Namen verwenden",
+  fieldNameRegexLabel: "Regulärer Ausdruck für Eigenschaftsnamen",
+  fieldNameRegexPlaceholder: "z.B. ^S_",
+  fieldNameRegexHelp:
+    "Erlaubt jede Eigenschaft, deren Name auf diesen regulären Ausdruck passt. Passende Eigenschaften müssen diesem Feldschema entsprechen. Verwenden Sie ^ und $, um den ganzen Namen abzugleichen.",
+  fieldNameRegexError: "Geben Sie einen gültigen regulären Ausdruck ein.",
   fieldRequiredLabel: "Pflichtfeld",
   fieldType: "Feldart",
   fieldTypeExample: "Beispiel:",
-  fieldTypeTooltipString: "string: Text",
-  fieldTypeTooltipNumber: "number: Zahl",
-  fieldTypeTooltipBoolean: "boolean: Wahr/Falsch",
-  fieldTypeTooltipObject: "object: Verschachteltes JSON",
-  fieldTypeTooltipArray: "array: Liste von Werten",
   fieldAddNewButton: "Feld hinzufügen",
   fieldAddNewBadge: "Schema-Builder",
   fieldAddNewCancel: "Abbrechen",
@@ -41,6 +40,8 @@ export const de: Translation = {
   propertyDescriptionPlaceholder: "Beschreibung hinzufügen...",
   propertyDescriptionButton: "Beschreibung hinzufügen...",
   propertyRequired: "Erforderlich",
+  propertyNameRegexDescription:
+    "Erlaubt und validiert Eigenschaften, deren Name auf diesen regulären Ausdruck passt.",
   propertyOptional: "Optional",
   propertyDelete: "Feld löschen",
 
@@ -98,8 +99,6 @@ export const de: Translation = {
 
   additionalPropertiesAllow: "Zusätzliche Eigenschaften erlauben",
   additionalPropertiesForbid: "Zusätzliche Eigenschaften verbieten",
-  additionalPropertiesTooltip:
-    "Steuert, ob Eigenschaften, die nicht in 'properties' oder 'patternProperties' definiert sind, erlaubt sind",
 
   stringNoConstraint: "Keine Einschränkung",
   stringMinimumLengthLabel: "Minimale Länge",

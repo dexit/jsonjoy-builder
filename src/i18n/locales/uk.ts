@@ -7,19 +7,18 @@ export const uk: Translation = {
   fieldDescriptionPlaceholder: "Опишіть призначення цього поля",
   fieldDelete: "Видалити поле",
   fieldDescription: "Опис",
-  fieldDescriptionTooltip: "Додайте контекст про те, що представляє це поле",
   fieldNameLabel: "Назва поля",
   fieldNamePlaceholder: "наприклад, firstName, age, isActive",
-  fieldNameTooltip:
-    "Використовуйте camelCase для кращої читабельності (наприклад, firstName)",
+  fieldNameUseRegex: "Використати регулярний вираз",
+  fieldNameUseExactName: "Використати точну назву",
+  fieldNameRegexLabel: "Регулярний вираз для назв властивостей",
+  fieldNameRegexPlaceholder: "наприклад, ^S_",
+  fieldNameRegexHelp:
+    "Дозволяє будь-яку властивість, назва якої збігається з цим регулярним виразом. Властивості, що збігаються, мають відповідати цій схемі поля. Використовуйте ^ і $, щоб перевіряти назву повністю.",
+  fieldNameRegexError: "Введіть коректний регулярний вираз.",
   fieldRequiredLabel: "Обов'язкове поле",
   fieldType: "Тип поля",
   fieldTypeExample: "Приклад:",
-  fieldTypeTooltipString: "string: Текст",
-  fieldTypeTooltipNumber: "number: Число",
-  fieldTypeTooltipBoolean: "boolean: true/false",
-  fieldTypeTooltipObject: "object: Вкладений JSON",
-  fieldTypeTooltipArray: "array: Списки значень",
   fieldAddNewButton: "Додати поле",
   fieldAddNewBadge: "Конструктор схем",
   fieldAddNewCancel: "Скасувати",
@@ -41,6 +40,8 @@ export const uk: Translation = {
   propertyDescriptionPlaceholder: "Додати опис...",
   propertyDescriptionButton: "Додати опис...",
   propertyRequired: "Обов'язкове",
+  propertyNameRegexDescription:
+    "Дозволяє й перевіряє властивості, назви яких збігаються з цим регулярним виразом.",
   propertyOptional: "Необов'язкове",
   propertyDelete: "Видалити поле",
 
@@ -97,8 +98,6 @@ export const uk: Translation = {
 
   additionalPropertiesAllow: "Дозволити додаткові властивості",
   additionalPropertiesForbid: "Заборонити додаткові властивості",
-  additionalPropertiesTooltip:
-    "Контролює, чи дозволені властивості, не визначені в 'properties' або 'patternProperties'",
 
   stringNoConstraint: "Без обмежень",
   stringMinimumLengthLabel: "Мінімальна довжина",

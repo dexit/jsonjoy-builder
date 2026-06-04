@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 
 // Core definitions
 const simpleTypes = [
@@ -12,110 +12,112 @@ const simpleTypes = [
 ] as const;
 
 // Define base schema first - Zod is the source of truth
-/** @public */
 export const baseSchema = z.object({
   // Base schema properties
-  $id: z.string().optional(),
-  $schema: z.string().optional(),
-  $ref: z.string().optional(),
-  $anchor: z.string().optional(),
-  $dynamicRef: z.string().optional(),
-  $dynamicAnchor: z.string().optional(),
-  $vocabulary: z.record(z.string(), z.boolean()).optional(),
-  $comment: z.string().optional(),
-  title: z.string().optional(),
-  description: z.string().optional(),
-  default: z.unknown().optional(),
-  deprecated: z.boolean().optional(),
-  readOnly: z.boolean().optional(),
-  writeOnly: z.boolean().optional(),
-  examples: z.array(z.unknown()).optional(),
-  type: z.union([z.enum(simpleTypes), z.array(z.enum(simpleTypes))]).optional(),
+  $id: z.optional(z.string()),
+  $schema: z.optional(z.string()),
+  $ref: z.optional(z.string()),
+  $anchor: z.optional(z.string()),
+  $dynamicRef: z.optional(z.string()),
+  $dynamicAnchor: z.optional(z.string()),
+  $vocabulary: z.optional(z.record(z.string(), z.boolean())),
+  $comment: z.optional(z.string()),
+  title: z.optional(z.string()),
+  description: z.optional(z.string()),
+  default: z.optional(z.unknown()),
+  deprecated: z.optional(z.boolean()),
+  readOnly: z.optional(z.boolean()),
+  writeOnly: z.optional(z.boolean()),
+  examples: z.optional(z.array(z.unknown())),
+  type: z.optional(
+    z.union([z.enum(simpleTypes), z.array(z.enum(simpleTypes))]),
+  ),
 
   // String validations
-  minLength: z.number().int().min(0).optional(),
-  maxLength: z.number().int().min(0).optional(),
-  pattern: z.string().optional(),
-  format: z.string().optional(),
-  contentMediaType: z.string().optional(),
-  contentEncoding: z.string().optional(),
+  minLength: z.optional(z.number().check(z.int(), z.minimum(0))),
+  maxLength: z.optional(z.number().check(z.int(), z.minimum(0))),
+  pattern: z.optional(z.string()),
+  format: z.optional(z.string()),
+  contentMediaType: z.optional(z.string()),
+  contentEncoding: z.optional(z.string()),
 
   // Number validations
-  multipleOf: z.number().positive().optional(),
-  minimum: z.number().optional(),
-  maximum: z.number().optional(),
-  exclusiveMinimum: z.number().optional(),
-  exclusiveMaximum: z.number().optional(),
+  multipleOf: z.optional(z.number().check(z.positive())),
+  minimum: z.optional(z.number()),
+  maximum: z.optional(z.number()),
+  exclusiveMinimum: z.optional(z.number()),
+  exclusiveMaximum: z.optional(z.number()),
 
   // Array validations
-  minItems: z.number().int().min(0).optional(),
-  maxItems: z.number().int().min(0).optional(),
-  uniqueItems: z.boolean().optional(),
-  minContains: z.number().int().min(0).optional(),
-  maxContains: z.number().int().min(0).optional(),
+  minItems: z.optional(z.number().check(z.int(), z.minimum(0))),
+  maxItems: z.optional(z.number().check(z.int(), z.minimum(0))),
+  uniqueItems: z.optional(z.boolean()),
+  minContains: z.optional(z.number().check(z.int(), z.minimum(0))),
+  maxContains: z.optional(z.number().check(z.int(), z.minimum(0))),
 
   // Object validations
-  required: z.array(z.string()).optional(),
-  minProperties: z.number().int().min(0).optional(),
-  maxProperties: z.number().int().min(0).optional(),
-  dependentRequired: z.record(z.string(), z.array(z.string())).optional(),
+  required: z.optional(z.array(z.string())),
+  minProperties: z.optional(z.number().check(z.int(), z.minimum(0))),
+  maxProperties: z.optional(z.number().check(z.int(), z.minimum(0))),
+  dependentRequired: z.optional(z.record(z.string(), z.array(z.string()))),
 
   // Value validations
-  const: z.unknown().optional(),
-  enum: z.array(z.unknown()).optional(),
+  const: z.optional(z.unknown()),
+  enum: z.optional(z.array(z.unknown())),
 });
 
 // Define recursive schema type
 /** @public */
-export type JSONSchema =
+export type JsonSchema =
   | boolean
   | (z.infer<typeof baseSchema> & {
       // Recursive properties
-      $defs?: Record<string, JSONSchema>;
-      contentSchema?: JSONSchema;
-      items?: JSONSchema;
-      prefixItems?: JSONSchema[];
-      contains?: JSONSchema;
-      unevaluatedItems?: JSONSchema;
-      properties?: Record<string, JSONSchema>;
-      patternProperties?: Record<string, JSONSchema>;
-      additionalProperties?: JSONSchema | boolean;
-      propertyNames?: JSONSchema;
-      dependentSchemas?: Record<string, JSONSchema>;
-      unevaluatedProperties?: JSONSchema;
-      allOf?: JSONSchema[];
-      anyOf?: JSONSchema[];
-      oneOf?: JSONSchema[];
-      not?: JSONSchema;
-      if?: JSONSchema;
-      then?: JSONSchema;
-      else?: JSONSchema;
+      $defs?: Record<string, JsonSchema>;
+      contentSchema?: JsonSchema;
+      items?: JsonSchema;
+      prefixItems?: JsonSchema[];
+      contains?: JsonSchema;
+      unevaluatedItems?: JsonSchema;
+      properties?: Record<string, JsonSchema>;
+      patternProperties?: Record<string, JsonSchema>;
+      additionalProperties?: JsonSchema | boolean;
+      propertyNames?: JsonSchema;
+      dependentSchemas?: Record<string, JsonSchema>;
+      unevaluatedProperties?: JsonSchema;
+      allOf?: JsonSchema[];
+      anyOf?: JsonSchema[];
+      oneOf?: JsonSchema[];
+      not?: JsonSchema;
+      if?: JsonSchema;
+      then?: JsonSchema;
+      else?: JsonSchema;
     });
 
 // Define Zod schema with recursive types
-export const jsonSchemaType: z.ZodType<JSONSchema> = z.lazy(() =>
+export const jsonSchemaType: z.ZodMiniType<JsonSchema> = z.lazy(() =>
   z.union([
-    baseSchema.extend({
-      $defs: z.record(z.string(), jsonSchemaType).optional(),
-      contentSchema: jsonSchemaType.optional(),
-      items: jsonSchemaType.optional(),
-      prefixItems: z.array(jsonSchemaType).optional(),
-      contains: jsonSchemaType.optional(),
-      unevaluatedItems: jsonSchemaType.optional(),
-      properties: z.record(z.string(), jsonSchemaType).optional(),
-      patternProperties: z.record(z.string(), jsonSchemaType).optional(),
-      additionalProperties: z.union([jsonSchemaType, z.boolean()]).optional(),
-      propertyNames: jsonSchemaType.optional(),
-      dependentSchemas: z.record(z.string(), jsonSchemaType).optional(),
-      unevaluatedProperties: jsonSchemaType.optional(),
-      allOf: z.array(jsonSchemaType).optional(),
-      anyOf: z.array(jsonSchemaType).optional(),
-      oneOf: z.array(jsonSchemaType).optional(),
-      not: jsonSchemaType.optional(),
-      if: jsonSchemaType.optional(),
+    z.object({
+      ...baseSchema.shape,
+      $defs: z.optional(z.record(z.string(), jsonSchemaType)),
+      contentSchema: z.optional(jsonSchemaType),
+      items: z.optional(jsonSchemaType),
+      prefixItems: z.optional(z.array(jsonSchemaType)),
+      contains: z.optional(jsonSchemaType),
+      unevaluatedItems: z.optional(jsonSchemaType),
+      properties: z.optional(z.record(z.string(), jsonSchemaType)),
+      patternProperties: z.optional(z.record(z.string(), jsonSchemaType)),
+      additionalProperties: z.optional(z.union([jsonSchemaType, z.boolean()])),
+      propertyNames: z.optional(jsonSchemaType),
+      dependentSchemas: z.optional(z.record(z.string(), jsonSchemaType)),
+      unevaluatedProperties: z.optional(jsonSchemaType),
+      allOf: z.optional(z.array(jsonSchemaType)),
+      anyOf: z.optional(z.array(jsonSchemaType)),
+      oneOf: z.optional(z.array(jsonSchemaType)),
+      not: z.optional(jsonSchemaType),
+      if: z.optional(jsonSchemaType),
       // biome-ignore lint/suspicious/noThenProperty: This is a required property name in JSON Schema
-      then: jsonSchemaType.optional(),
-      else: jsonSchemaType.optional(),
+      then: z.optional(jsonSchemaType),
+      else: z.optional(jsonSchemaType),
     }),
     z.boolean(),
   ]),
@@ -126,71 +128,71 @@ export type SchemaType = (typeof simpleTypes)[number];
 
 export interface NewField {
   name: string;
-  type: SchemaType;
+  type: SchemaEditorType;
   description: string;
   required: boolean;
-  validation?: ObjectJSONSchema;
+  validation?: ObjectJsonSchema;
   additionalProperties?: boolean;
 }
 
 export interface SchemaEditorState {
-  schema: JSONSchema;
+  schema: JsonSchema;
   fieldInfo: {
     type: SchemaType;
     properties: Array<{
       name: string;
       path: string[];
-      schema: JSONSchema;
+      schema: JsonSchema;
       required: boolean;
     }>;
   } | null;
   handleAddField: (newField: NewField, parentPath?: string[]) => void;
   handleEditField: (path: string[], updatedField: NewField) => void;
   handleDeleteField: (path: string[]) => void;
-  handleSchemaEdit: (schema: JSONSchema) => void;
+  handleSchemaEdit: (schema: JsonSchema) => void;
 }
 
-export type ObjectJSONSchema = Exclude<JSONSchema, boolean>;
+export type ObjectJsonSchema = Exclude<JsonSchema, boolean>;
 
 /** Virtual type used in the editor UI to represent combinator schemas */
 export type SchemaEditorType = SchemaType | "anyOf" | "oneOf" | "allOf";
 
-export function isBooleanSchema(schema: JSONSchema): schema is boolean {
+export function isBooleanSchema(schema: JsonSchema): schema is boolean {
   return typeof schema === "boolean";
 }
 
-export function isObjectSchema(schema: JSONSchema): schema is ObjectJSONSchema {
+export function isObjectSchema(schema: JsonSchema): schema is ObjectJsonSchema {
   return !isBooleanSchema(schema);
 }
 
-export function asObjectSchema(schema: JSONSchema): ObjectJSONSchema {
+export function asObjectSchema(schema: JsonSchema): ObjectJsonSchema {
   return isObjectSchema(schema) ? schema : { type: "null" };
 }
-export function getSchemaDescription(schema: JSONSchema): string {
+export function getSchemaDescription(schema: JsonSchema): string {
   return isObjectSchema(schema) ? schema.description || "" : "";
 }
 
 export function withObjectSchema<T>(
-  schema: JSONSchema,
-  fn: (schema: ObjectJSONSchema) => T,
+  schema: JsonSchema,
+  fn: (schema: ObjectJsonSchema) => T,
   defaultValue: T,
 ): T {
   return isObjectSchema(schema) ? fn(schema) : defaultValue;
 }
 
-export function isAnyOfSchema(schema: JSONSchema): boolean {
+export function isAnyOfSchema(schema: JsonSchema): boolean {
   return isObjectSchema(schema) && Array.isArray(schema.anyOf);
 }
 
-export function isOneOfSchema(schema: JSONSchema): boolean {
+export function isOneOfSchema(schema: JsonSchema): boolean {
   return isObjectSchema(schema) && Array.isArray(schema.oneOf);
 }
 
-export function isAllOfSchema(schema: JSONSchema): boolean {
+export function isAllOfSchema(schema: JsonSchema): boolean {
   return isObjectSchema(schema) && Array.isArray(schema.allOf);
 }
 
-export function getEditorType(schema: JSONSchema): SchemaEditorType {
+export function getEditorType(schema: JsonSchema): SchemaEditorType {
   if (isAnyOfSchema(schema)) return "anyOf";
   if (isOneOfSchema(schema)) return "oneOf";
   if (isAllOfSchema(schema)) return "allOf";

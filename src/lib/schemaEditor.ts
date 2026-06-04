@@ -1,17 +1,17 @@
 import type {
-  JSONSchema,
+  JsonSchema,
   NewField,
-  ObjectJSONSchema,
+  ObjectJsonSchema,
 } from "../types/jsonSchema.ts";
 import { isBooleanSchema, isObjectSchema } from "../types/jsonSchema.ts";
 
 export type Property = {
   name: string;
-  schema: JSONSchema;
+  schema: JsonSchema;
   required: boolean;
 };
 
-export function copySchema<T extends JSONSchema>(schema: T): T {
+export function copySchema<T extends JsonSchema>(schema: T): T {
   if (typeof structuredClone === "function") return structuredClone(schema);
   return JSON.parse(JSON.stringify(schema));
 }
@@ -20,18 +20,45 @@ export function copySchema<T extends JSONSchema>(schema: T): T {
  * Updates a property in an object schema
  */
 export function updateObjectProperty(
-  schema: ObjectJSONSchema,
+  schema: ObjectJsonSchema,
   propertyName: string,
-  propertySchema: JSONSchema,
-): ObjectJSONSchema {
+  propertySchema: JsonSchema,
+): ObjectJsonSchema {
+  return updateObjectSchemaEntry(
+    schema,
+    "properties",
+    propertyName,
+    propertySchema,
+  );
+}
+
+export function updateObjectPatternProperty(
+  schema: ObjectJsonSchema,
+  propertyName: string,
+  propertySchema: JsonSchema,
+): ObjectJsonSchema {
+  return updateObjectSchemaEntry(
+    schema,
+    "patternProperties",
+    propertyName,
+    propertySchema,
+  );
+}
+
+function updateObjectSchemaEntry(
+  schema: ObjectJsonSchema,
+  schemaProperty: "properties" | "patternProperties",
+  propertyName: string,
+  propertySchema: JsonSchema,
+): ObjectJsonSchema {
   if (!isObjectSchema(schema)) return schema;
 
   const newSchema = copySchema(schema);
-  if (!newSchema.properties) {
-    newSchema.properties = {};
+  if (!newSchema[schemaProperty]) {
+    newSchema[schemaProperty] = {};
   }
 
-  newSchema.properties[propertyName] = propertySchema;
+  newSchema[schemaProperty][propertyName] = propertySchema;
   return newSchema;
 }
 
@@ -39,14 +66,10 @@ export function updateObjectProperty(
  * Removes a property from an object schema
  */
 export function removeObjectProperty(
-  schema: ObjectJSONSchema,
+  schema: ObjectJsonSchema,
   propertyName: string,
-): ObjectJSONSchema {
-  if (!isObjectSchema(schema) || !schema.properties) return schema;
-
-  const newSchema = copySchema(schema);
-  const { [propertyName]: _, ...remainingProps } = newSchema.properties;
-  newSchema.properties = remainingProps;
+): ObjectJsonSchema {
+  const newSchema = removeObjectSchemaEntry(schema, "properties", propertyName);
 
   // Also remove from required array if present
   if (newSchema.required) {
@@ -58,14 +81,39 @@ export function removeObjectProperty(
   return newSchema;
 }
 
+export function removeObjectPatternProperty(
+  schema: ObjectJsonSchema,
+  propertyName: string,
+): ObjectJsonSchema {
+  return removeObjectSchemaEntry(schema, "patternProperties", propertyName);
+}
+
+function removeObjectSchemaEntry(
+  schema: ObjectJsonSchema,
+  schemaProperty: "properties" | "patternProperties",
+  propertyName: string,
+): ObjectJsonSchema {
+  if (!isObjectSchema(schema) || !schema[schemaProperty]) return schema;
+
+  const newSchema = copySchema(schema);
+  const { [propertyName]: _, ...remainingProps } = newSchema[schemaProperty];
+  if (Object.keys(remainingProps).length === 0) {
+    delete newSchema[schemaProperty];
+    return newSchema;
+  }
+
+  newSchema[schemaProperty] = remainingProps;
+  return newSchema;
+}
+
 /**
  * Updates the 'required' status of a property
  */
 export function updatePropertyRequired(
-  schema: ObjectJSONSchema,
+  schema: ObjectJsonSchema,
   propertyName: string,
   required: boolean,
-): ObjectJSONSchema {
+): ObjectJsonSchema {
   if (!isObjectSchema(schema)) return schema;
 
   const newSchema = copySchema(schema);
@@ -92,9 +140,9 @@ export function updatePropertyRequired(
  * Updates an array schema's items
  */
 export function updateArrayItems(
-  schema: JSONSchema,
-  itemsSchema: JSONSchema,
-): JSONSchema {
+  schema: JsonSchema,
+  itemsSchema: JsonSchema,
+): JsonSchema {
   if (isObjectSchema(schema) && schema.type === "array") {
     return {
       ...schema,
@@ -107,8 +155,23 @@ export function updateArrayItems(
 /**
  * Creates a schema for a new field
  */
-export function createFieldSchema(field: NewField): JSONSchema {
+export function createFieldSchema(field: NewField): JsonSchema {
   const { type, description, validation, additionalProperties } = field;
+
+  if (type === "anyOf" || type === "oneOf" || type === "allOf") {
+    const schema = validation || {
+      [type]:
+        type === "allOf"
+          ? [{ type: "object" as const }]
+          : [{ type: "string" as const }, { type: "number" as const }],
+    };
+
+    return {
+      ...schema,
+      description: description || undefined,
+    };
+  }
+
   if (isObjectSchema(validation)) {
     return {
       type,
@@ -136,22 +199,42 @@ export function validateFieldName(name: string): boolean {
 /**
  * Gets properties from an object schema
  */
-export function getSchemaProperties(schema: JSONSchema): Property[] {
-  if (!isObjectSchema(schema) || !schema.properties) return [];
+export function getSchemaProperties(schema: JsonSchema): Property[] {
+  const required = isObjectSchema(schema) ? schema.required || [] : [];
+  return getObjectSchemaEntries(schema, "properties").map((entry) =>
+    propertyFromEntry(entry, required),
+  );
+}
 
-  const required = schema.required || [];
+export function getSchemaPatternProperties(schema: JsonSchema): Property[] {
+  return getObjectSchemaEntries(schema, "patternProperties").map((entry) =>
+    propertyFromEntry(entry),
+  );
+}
 
-  return Object.entries(schema.properties).map(([name, propSchema]) => ({
+function getObjectSchemaEntries(
+  schema: JsonSchema,
+  schemaProperty: "properties" | "patternProperties",
+): Array<[string, JsonSchema]> {
+  if (!isObjectSchema(schema) || !schema[schemaProperty]) return [];
+  return Object.entries(schema[schemaProperty]);
+}
+
+function propertyFromEntry(
+  [name, propSchema]: [string, JsonSchema],
+  required: string[] = [],
+): Property {
+  return {
     name,
     schema: propSchema,
     required: required.includes(name),
-  }));
+  };
 }
 
 /**
  * Gets the items schema from an array schema
  */
-export function getArrayItemsSchema(schema: JSONSchema): JSONSchema | null {
+export function getArrayItemsSchema(schema: JsonSchema): JsonSchema | null {
   if (isBooleanSchema(schema)) return null;
   if (schema.type !== "array") return null;
 
@@ -162,25 +245,16 @@ export function getArrayItemsSchema(schema: JSONSchema): JSONSchema | null {
  * Renames a property while preserving order in the object schema
  */
 export function renameObjectProperty(
-  schema: ObjectJSONSchema,
+  schema: ObjectJsonSchema,
   oldName: string,
   newName: string,
-): ObjectJSONSchema {
-  if (!isObjectSchema(schema) || !schema.properties) return schema;
-
-  const newSchema = copySchema(schema);
-  const newProperties: Record<string, JSONSchema> = {};
-
-  // Iterate through properties in order, replacing old key with new key
-  for (const [key, value] of Object.entries(newSchema.properties)) {
-    if (key === oldName) {
-      newProperties[newName] = value;
-    } else {
-      newProperties[key] = value;
-    }
-  }
-
-  newSchema.properties = newProperties;
+): ObjectJsonSchema {
+  const newSchema = renameObjectSchemaEntry(
+    schema,
+    "properties",
+    oldName,
+    newName,
+  );
 
   // Update required array if the field name changed
   if (newSchema.required) {
@@ -192,10 +266,42 @@ export function renameObjectProperty(
   return newSchema;
 }
 
+export function renameObjectPatternProperty(
+  schema: ObjectJsonSchema,
+  oldName: string,
+  newName: string,
+): ObjectJsonSchema {
+  return renameObjectSchemaEntry(schema, "patternProperties", oldName, newName);
+}
+
+function renameObjectSchemaEntry(
+  schema: ObjectJsonSchema,
+  schemaProperty: "properties" | "patternProperties",
+  oldName: string,
+  newName: string,
+): ObjectJsonSchema {
+  if (!isObjectSchema(schema) || !schema[schemaProperty]) return schema;
+
+  const newSchema = copySchema(schema);
+  const newProperties: Record<string, JsonSchema> = {};
+
+  // Iterate through properties in order, replacing old key with new key
+  for (const [key, value] of Object.entries(newSchema[schemaProperty])) {
+    if (key === oldName) {
+      newProperties[newName] = value;
+    } else {
+      newProperties[key] = value;
+    }
+  }
+
+  newSchema[schemaProperty] = newProperties;
+  return newSchema;
+}
+
 /**
  * Checks if a schema has children
  */
-export function hasChildren(schema: JSONSchema): boolean {
+export function hasChildren(schema: JsonSchema): boolean {
   if (!isObjectSchema(schema)) return false;
 
   if (schema.type === "object" && schema.properties) {
